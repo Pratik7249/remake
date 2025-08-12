@@ -8,7 +8,13 @@ const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+  cors: {
+    origin: "*", // Or your frontend's Render URL
+    methods: ["GET", "POST"]
+  }
+});
+
 
 const DATA_PATH = path.join(__dirname, 'data.json');
 
@@ -416,4 +422,4 @@ app.get('/api/active', (req, res) => {
 
 app.get('/api/ping', (req,res)=> res.send('ok'));
 
-server.listen(PORT, () => console.log(`Server listening on ${PORT}`));
+server.listen(PORT,"0.0.0.0", () => console.log(`Server listening on ${PORT}`));
