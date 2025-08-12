@@ -69,7 +69,7 @@ app.get('/', (req, res) => {
 
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server, path: '/ws' });
-server.listen(process.env.PORT || 4000, 'connect-backend-production-8fb3.up.railway.app');
+server.listen(process.env.PORT || 4000, '0.0.0.0');
 
 
 
