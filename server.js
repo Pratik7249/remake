@@ -69,10 +69,18 @@ app.get('/', (req, res) => {
 
 const server = http.createServer(app);
 
-const wss = new WebSocket.Server({ server });
+const wss = new WebSocket.Server({ server, path: '/ws' });
+
 
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+});
+
+wss.on('connection', (ws, req) => {
+  console.log('✅ WS client connected from', req.socket.remoteAddress, 'headers:', req.headers);
+  ws.send(JSON.stringify({ type: 'info', message: 'connected' }));
+
+  ws.on('close', () => console.log('client disconnected'));
 });
 
 
