@@ -68,11 +68,9 @@ app.get('/', (req, res) => {
 
 
 const server = http.createServer(app);
-
 const wss = new WebSocket.Server({ server, path: '/ws' });
+server.listen(process.env.PORT || 4000, '0.0.0.0');
 
-
-server.listen(process.env.PORT || 4000, '0.0.0.0')
 
 
 wss.on('connection', (ws, req) => {
