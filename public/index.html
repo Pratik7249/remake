@@ -1,0 +1,145 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>4 in a Row — Simple UI</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; padding: 12px; }
+    #board { border-collapse: collapse; margin-top: 12px; }
+    #board td { width: 60px; height: 60px; border: 1px solid #333; text-align: center; vertical-align: middle; font-size: 24px; }
+    .cell-R { background: #ffdddd; }
+    .cell-Y { background: #ffffcc; }
+    #controls { margin-bottom: 12px; }
+    button.colBtn { width: 60px; margin-right: 4px; }
+    #log { margin-top:12px; white-space:pre-wrap; max-height:200px; overflow:auto; background:#f3f3f3; padding:8px; }
+    #leader { margin-top:12px; }
+  </style>
+</head>
+<body>
+  <h2>4 in a Row (backend-only UI)</h2>
+  <div id="controls">
+    Username: <input id="username" value="player1" />
+    <button id="joinBtn">Find Match</button>
+    <span id="status"></span>
+  </div>
+
+  <div id="matchInfo" style="display:none;">
+    <div>Game ID: <span id="gameId"></span></div>
+    <div>Opponent: <span id="opponent"></span></div>
+    <div>Turn: <span id="turnIndicator"></span></div>
+    <div id="colButtons"></div>
+  </div>
+
+  <table id="board"></table>
+
+  <div id="log"></div>
+
+  <div id="leader">
+    <h3>Leaderboard</h3>
+    <pre id="leaderboardPre">loading...</pre>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  let myUsername = null;
+  let mySide = null; // 'a' or 'b'
+  let gameId = null;
+  let currentBoard = null;
+  const logEl = document.getElementById('log');
+  function log(s){ logEl.textContent += s + "\\n"; logEl.scrollTop = logEl.scrollHeight; }
+
+  document.getElementById('joinBtn').onclick = () => {
+    myUsername = document.getElementById('username').value.trim();
+    if (!myUsername) return alert('enter username');
+    document.getElementById('status').textContent = 'Searching...';
+    socket.emit('enqueue', { username: myUsername });
+    log('Enqueued for match as ' + myUsername);
+  };
+
+  socket.on('match_found', ({ gameId: g, side, opponent }) => {
+    document.getElementById('status').textContent = 'Matched!';
+    document.getElementById('matchInfo').style.display = 'block';
+    document.getElementById('gameId').textContent = g;
+    document.getElementById('opponent').textContent = opponent;
+    mySide = side;
+    gameId = g;
+    // log('Matched. Game: ' + g + ' side: ' + side + ' opponent: ' + opponent);
+    // show col buttons
+    renderColButtons();
+    fetchLeaderboard();
+  });
+
+  socket.on('game_update', (payload) => {
+    currentBoard = payload.board;
+    document.getElementById('turnIndicator').textContent = payload.turn === mySide ? 'Your turn' : (payload.status==='finished'? 'Finished' : "Opponent's turn");
+    drawBoard(payload.board);
+    if (payload.status === 'finished'){
+      if (payload.winner === 'draw' || payload.winner === null) {
+        alert('Game ended in draw');
+        log('Game ended in draw');
+      } else {
+        alert('Winner: ' + payload.winner);
+        log('Winner: ' + payload.winner);
+      }
+      fetchLeaderboard();
+    }
+  });
+
+  socket.on('error_msg', (m) => { log('ERR: ' + m); });
+
+  function drawBoard(board){
+    const table = document.getElementById('board');
+    table.innerHTML = '';
+    for (let r=0;r<board.length;r++){
+      const tr = document.createElement('tr');
+      for (let c=0;c<board[0].length;c++){
+        const td = document.createElement('td');
+        const v = board[r][c];
+        if (v) {
+          td.textContent = v === 'R' ? '●' : '○';
+          td.className = 'cell-' + v;
+        }
+        tr.appendChild(td);
+      }
+      table.appendChild(tr);
+    }
+  }
+
+  function renderColButtons(){
+    const div = document.getElementById('colButtons');
+    div.innerHTML = '';
+    for (let c=0;c<7;c++){
+      const btn = document.createElement('button');
+      btn.textContent = c;
+      btn.className = 'colBtn';
+      btn.onclick = () => makeMove(c);
+      div.appendChild(btn);
+    }
+  }
+
+  function makeMove(col){
+    if (!gameId || !myUsername) return;
+    socket.emit('make_move', { gameId, col, username: myUsername });
+    log('Sent move: col ' + col);
+  }
+
+  // reconnect by gameId
+  window.addEventListener('load', () => {
+    // nothing
+  });
+
+  // leaderboard fetch
+  async function fetchLeaderboard(){
+    try {
+      const res = await fetch('/api/leaderboard');
+      const json = await res.json();
+      document.getElementById('leaderboardPre').textContent = JSON.stringify(json, null, 2);
+    } catch(e){
+      document.getElementById('leaderboardPre').textContent = 'error';
+    }
+  }
+  fetchLeaderboard();
+</script>
+</body>
+</html>

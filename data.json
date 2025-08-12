@@ -1,0 +1,63 @@
+{
+  "completedGames": [
+    {
+      "id": "1abb0675-5e8e-4556-b201-2d190327a9b1",
+      "players": {
+        "a": "player1",
+        "b": "BOT-CPU"
+      },
+      "winner": "BOT-CPU",
+      "createdAt": 1755006800331,
+      "endedAt": 1755006839483,
+      "reason": "bot"
+    },
+    {
+      "id": "c8f6d3c6-b186-4fc2-8ee3-2ed94a0cd704",
+      "players": {
+        "a": "player2",
+        "b": "player1"
+      },
+      "winner": "player2",
+      "createdAt": 1755006887287,
+      "endedAt": 1755006919626,
+      "reason": "normal"
+    },
+    {
+      "id": "88d310b1-d06b-46c1-943a-07f6fdb9f830",
+      "players": {
+        "a": "player1",
+        "b": "BOT-CPU"
+      },
+      "winner": "BOT-CPU",
+      "createdAt": 1755007155416,
+      "endedAt": 1755007206909,
+      "reason": "forfeit"
+    },
+    {
+      "id": "6e2c5a77-78df-4bac-93e7-144e212b8b00",
+      "players": {
+        "a": "player1",
+        "b": "BOT-CPU"
+      },
+      "winner": "BOT-CPU",
+      "createdAt": 1755007230545,
+      "endedAt": 1755007237562,
+      "reason": "bot"
+    },
+    {
+      "id": "6874dba3-19e2-4a58-ba10-3053defaf05b",
+      "players": {
+        "a": "player1",
+        "b": "BOT-CPU"
+      },
+      "winner": "BOT-CPU",
+      "createdAt": 1755007189911,
+      "endedAt": 1755007248955,
+      "reason": "forfeit"
+    }
+  ],
+  "leaderboard": {
+    "BOT-CPU": 4,
+    "player2": 1
+  }
+}
