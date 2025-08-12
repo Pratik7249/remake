@@ -11,7 +11,7 @@ const {
   emptyBoard, drop, isBoardFull, checkWinner, botChooseColumn
 } = require('./game_logic');
 
-const PORT = process.env.PORT || 8098;
+const PORT = process.env.PORT || 4000;
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
@@ -69,7 +69,7 @@ app.get('/', (req, res) => {
 
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server, path: '/ws' });
-server.listen(process.env.PORT || 4000, '0.0.0.0');
+server.listen(process.env.PORT || 4000, 'connect-backend-production-8fb3.up.railway.app');
 
 
 
